@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "3mb" },
   },
   cacheComponents: true,
+  // หน้าแรกหลัง login คือหน้าขาย
+  async redirects() {
+    return [{ source: "/", destination: "/sell", permanent: false }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

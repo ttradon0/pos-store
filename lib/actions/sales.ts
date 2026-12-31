@@ -91,3 +91,20 @@ export async function createSale(input: CreateSaleInput): Promise<ActionResult<C
     return ok({ saleId: sale.id, totalSatang, itemCount });
   });
 }
+
+/** ยกเลิกบิล: เปลี่ยน status เป็น voided (ไม่ลบข้อมูลจริง) */
+export async function voidSale(input: { id: number }): Promise<ActionResult> {
+  await requireSession();
+  const parsed = z.object({ id: z.number().int().positive() }).safeParse(input);
+  if (!parsed.success) return zodFail(parsed.error);
+
+  const updated = await db
+    .update(sales)
+    .set({ status: "voided", voidedAt: new Date() })
+    .where(and(eq(sales.id, parsed.data.id), eq(sales.status, "completed")))
+    .returning({ id: sales.id });
+  if (updated.length === 0) return fail("ไม่พบบิลนี้ หรือบิลถูกยกเลิกไปแล้ว");
+
+  revalidatePath("/dashboard");
+  return ok();
+}
