@@ -38,3 +38,30 @@ export async function listProducts(): Promise<ProductRow[]> {
     .innerJoin(categories, eq(categories.id, products.categoryId))
     .orderBy(asc(categories.sortOrder), asc(products.name));
 }
+
+export type SellProduct = {
+  id: number;
+  name: string;
+  priceSatang: number;
+  imageUrl: string | null;
+  categoryId: number;
+  categoryName: string;
+};
+
+/** สินค้าที่เปิดขายอยู่ สำหรับหน้าขาย */
+export async function listSellableProducts(): Promise<SellProduct[]> {
+  await connection();
+  return db
+    .select({
+      id: products.id,
+      name: products.name,
+      priceSatang: products.priceSatang,
+      imageUrl: products.imageUrl,
+      categoryId: products.categoryId,
+      categoryName: categories.name,
+    })
+    .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
+    .where(eq(products.isActive, true))
+    .orderBy(asc(categories.sortOrder), asc(products.name));
+}
