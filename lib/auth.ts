@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   SESSION_COOKIE,
@@ -8,7 +8,14 @@ import {
   verifySessionToken,
 } from "./session-token";
 
+/** token จาก header "Authorization: Bearer ..." (ใช้โดยแอพ desktop) */
+export async function bearerToken(): Promise<string | undefined> {
+  return (await headers()).get("authorization")?.match(/^Bearer (\S+)$/)?.[1];
+}
+
 export async function hasValidSession(): Promise<boolean> {
+  const bearer = await bearerToken();
+  if (bearer) return verifySessionToken(bearer);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   return verifySessionToken(token);
 }
