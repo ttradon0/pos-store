@@ -1,14 +1,13 @@
-import { logout } from "@/lib/actions/auth";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 
-// หน้าชั่วคราว จะทำหน้าขายจริงในขั้นที่ 6
+export const metadata: Metadata = { title: "ขายสินค้า" };
+
+// หน้าชั่วคราว จะทำจริงในขั้นที่ 6
 export default function SellPage() {
   return (
-    <main className="p-8">
-      <h1 className="mb-4 text-xl font-semibold">ขายสินค้า</h1>
-      <form action={logout}>
-        <Button type="submit" variant="outline">ออกจากระบบ</Button>
-      </form>
-    </main>
+    <div className="p-4 md:p-6">
+      <PageHeader title="ขายสินค้า" description="กำลังพัฒนา" />
+    </div>
   );
 }
